@@ -1,0 +1,35 @@
+name: Build macOS app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build app
+        run: |
+          xcodebuild build \
+            -project TomatoBar.xcodeproj \
+            -scheme TomatoBar \
+            -configuration Release \
+            -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Package app
+        run: |
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release/TomatoBar-Stats.app"
+          test -d "$APP"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "$RUNNER_TEMP/TomatoBar-Stats-macOS.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TomatoBar-Stats-macOS
+          path: ${{ runner.temp }}/TomatoBar-Stats-macOS.zip
+          if-no-files-found: error
+          retention-days: 14

@@ -1,4 +1,5 @@
 name: Build macOS app
+# Build triggered by repository update.
 
 on:
   workflow_dispatch:
